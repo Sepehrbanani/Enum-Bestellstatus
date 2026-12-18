@@ -1,36 +1,34 @@
 ﻿using Bestellungen;
 
-Bestellstatus status = Bestellstatus.Offen;
-Console.WriteLine($"Neue Bestellung: {status}");
+Bestellung erste = new Bestellung(1001, "Anna Berger", 49.90m, Bestellstatus.Versendet,
+    "HERBST10", new DateTime(2026, 10, 24));
 
-status = Bestellstatus.Bezahlt;
-Console.WriteLine($"Nach der Zahlung: {status}");
+Bestellung zweite = new Bestellung(1002, "Ben Kaya", 19.90m, Bestellstatus.Offen, null, null);
 
-string text = status switch
+Console.WriteLine(zweite);
+
+Console.WriteLine($"Gutschein von {erste.Kunde}: {erste.Gutscheincode ?? "keiner"}");
+Console.WriteLine($"Gutschein von {zweite.Kunde}: {zweite.Gutscheincode ?? "keiner"}");
+
+if (erste.Lieferdatum.HasValue)
 {
-    Bestellstatus.Offen => "Wir warten auf deine Zahlung.",
-    Bestellstatus.Bezahlt => "Wir packen dein Paket.",
-    Bestellstatus.Versendet => "Dein Paket ist unterwegs.",
-    Bestellstatus.Storniert => "Die Bestellung wurde storniert.",
-    _ => "Unbekannter Status."
-};
-Console.WriteLine(text);
-int zahl = (int)Bestellstatus.Versendet;
-Console.WriteLine($"Versendet steht intern für die Zahl {zahl}.");
-
-Bestellstatus ausDerDatenbank = (Bestellstatus)7;
-Console.WriteLine($"Aus der Datenbank kam: {ausDerDatenbank}");
-Console.WriteLine($"Gültiger Status? {Enum.IsDefined(ausDerDatenbank)}");
-string[] eingaben = { "versendet", "Geliefert", "7" };
-
-foreach (string eingabe in eingaben)
-{
-    if (Enum.TryParse(eingabe, true, out Bestellstatus neu) && Enum.IsDefined(neu))
-    {
-        Console.WriteLine($"'{eingabe}' wird zu {neu}.");
-    }
-    else
-    {
-        Console.WriteLine($"'{eingabe}' ist kein gültiger Status.");
-    }
+    Console.WriteLine($"Lieferung an {erste.Kunde} am {erste.Lieferdatum.Value.ToShortDateString()}");
 }
+
+string lieferung = zweite.Lieferdatum?.ToShortDateString() ?? "noch offen";
+Console.WriteLine($"Lieferung an {zweite.Kunde}: {lieferung}");
+
+Console.Write("Name des nächsten Kunden: ");
+string? eingabe = Console.ReadLine();
+
+if (eingabe is null)
+{
+    Console.WriteLine();
+    Console.WriteLine("Die Eingabe wurde ohne Namen beendet.");
+}
+
+string kunde = eingabe ?? "Unbekannt";
+
+Bestellung dritte = new Bestellung(1003, kunde, 9.90m, Bestellstatus.Offen, null, null);
+
+Console.WriteLine($"Neue Bestellung {dritte.Nummer} für {dritte.Kunde}, der Name hat {dritte.Kunde.Length} Zeichen.");
